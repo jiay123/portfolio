@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Immich | 开源谷歌相册 — 交互式内容页</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#080816;color:#c8c8e0;font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;overflow-x:hidden}
+a{color:#FFD700;text-decoration:none}
+::selection{background:#FFD70033;color:#FFD700}
+
+.container{max-width:960px;margin:0 auto;padding:0 24px}
+
+/* ── Nav ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:#080816ee;backdrop-filter:blur(20px);border-bottom:1px solid #1a1a44;padding:0 24px}
+nav .inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px}
+nav .logo{color:#fff;font-weight:700;font-size:18px}
+nav .logo span{color:#FFD700}
+nav a{color:#8888aa;font-size:14px;margin-left:24px;transition:color .3s}
+nav a:hover{color:#FFD700}
+
+/* ── Hero ── */
+.hero{min-height:70vh;display:flex;flex-direction:column;justify-content:center;padding:80px 0 60px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg .orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.12}
+.hero-bg .orb:nth-child(1){width:500px;height:500px;background:#4A9EFF;top:-150px;right:-100px;animation:float 20s ease-in-out infinite}
+.hero-bg .orb:nth-child(2){width:350px;height:350px;background:#FFD700;bottom:-80px;left:-80px;animation:float 18s ease-in-out infinite reverse}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+.hero-content{position:relative;z-index:1}
+
+.hero .project-name{font-size:clamp(28px,5vw,56px);font-weight:800;color:#fff;line-height:1.2;margin-bottom:12px}
+.hero .project-name span{background:linear-gradient(135deg,#FFD700,#FFA500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero .tagline{font-size:clamp(16px,2vw,22px);color:#8888aa;max-width:600px;margin-bottom:24px}
+
+.hero-stats{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:32px}
+.stat-card{background:#10102a;border:1px solid #1a1a44;border-radius:12px;padding:16px 24px;text-align:center;min-width:120px}
+.stat-card .num{font-size:28px;font-weight:700;color:#FFD700}
+.stat-card .label{font-size:13px;color:#8888aa;margin-top:4px}
+.stat-card .num.gold{color:#FFD700}
+.stat-card .num.blue{color:#4A9EFF}
+
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px}
+.hero-badges span{font-size:13px;background:#1a1a44;color:#8888cc;padding:6px 14px;border-radius:100px;border:1px solid #2a2a55}
+
+/* ── Sections ── */
+section{padding:60px 0}
+.section-label{font-size:13px;color:#FFD700;text-transform:uppercase;letter-spacing:3px;margin-bottom:6px;font-weight:600}
+.section-title{font-size:clamp(24px,3vw,36px);font-weight:700;color:#fff;margin-bottom:12px}
+.section-sub{font-size:16px;color:#6666aa;max-width:640px;margin-bottom:40px}
+.section-sub a{color:#4A9EFF}
+
+/* ── One-liner ── */
+.oneliner{background:linear-gradient(135deg,#10102a,#0a0a20);border:1px solid #1a1a44;border-radius:16px;padding:40px;margin-bottom:40px}
+.oneliner p{font-size:18px;color:#c8c8e0;line-height:1.8}
+.oneliner strong{color:#fff}
+
+/* ── Comparison Table ── */
+.compare-wrap{overflow-x:auto;margin-bottom:48px}
+.compare-table{width:100%;border-collapse:collapse;font-size:15px}
+.compare-table th{background:#0a0a20;color:#8888aa;font-weight:600;padding:14px 16px;text-align:left;border-bottom:2px solid #1a1a44}
+.compare-table td{padding:14px 16px;border-bottom:1px solid #1a1a33;color:#c8c8e0}
+.compare-table tr:last-child td{border-bottom:none}
+.compare-table td:first-child{color:#8888aa;font-weight:500}
+.compare-table .check{color:#22c55e}
+.compare-table .cross{color:#ef4444}
+.compare-table .highlight{background:#FFD70008}
+.compare-table .highlight td{color:#FFD700;font-weight:600}
+
+/* ── Features ── */
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-bottom:48px}
+.feature-card{background:#10102a;border:1px solid #1a1a44;border-radius:14px;padding:24px;transition:all .3s}
+.feature-card:hover{border-color:#4A9EFF44;transform:translateY(-2px)}
+.feature-card .icon{font-size:32px;margin-bottom:10px}
+.feature-card h4{color:#fff;font-size:17px;margin-bottom:6px}
+.feature-card p{color:#8888aa;font-size:14px;line-height:1.6}
+
+/* ── Install ── */
+.install-steps{counter-reset:step}
+.install-step{counter-increment:step;background:#10102a;border:1px solid #1a1a44;border-radius:12px;padding:24px;margin-bottom:16px;position:relative;padding-left:64px;transition:all .3s}
+.install-step:hover{border-color:#4A9EFF33}
+.install-step::before{content:counter(step);position:absolute;left:20px;top:24px;width:28px;height:28px;background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a1a2e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.install-step h4{color:#fff;font-size:16px;margin-bottom:4px}
+.install-step p{color:#8888aa;font-size:14px}
+.install-step code{display:inline-block;background:#1a1a44;color:#4A9EFF;padding:2px 10px;border-radius:6px;font-size:13px;margin-top:8px}
+
+.code-block{background:#0a0a1a;border:1px solid #1a1a44;border-radius:10px;padding:16px 20px;margin-top:8px;position:relative}
+.code-block code{color:#4A9EFF;font-size:14px;line-height:1.6;display:block}
+.code-block .copy-btn{position:absolute;top:12px;right:12px;background:#1a1a44;border:none;color:#8888aa;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;transition:all .3s}
+.code-block .copy-btn:hover{background:#2a2a55;color:#fff}
+
+details.install-step{padding-left:64px;cursor:pointer}
+details.install-step summary{list-style:none;display:block;cursor:pointer;user-select:none;color:#fff;font-size:16px;font-weight:600}
+details.install-step summary::marker{display:none}
+details.install-step[open]{border-color:#4A9EFF44}
+
+/* ── Video ── */
+.video-section{background:linear-gradient(180deg,#0a0a20,transparent);text-align:center;padding:80px 0}
+.video-section .section-title{text-align:center}
+.video-section .section-sub{margin-left:auto;margin-right:auto;text-align:center}
+.video-placeholder{max-width:540px;margin:0 auto;background:#10102a;border:1px solid #1a1a44;border-radius:16px;padding:80px 24px;position:relative}
+.video-placeholder .play-icon{font-size:64px}
+.video-placeholder p{color:#8888aa;font-size:15px;margin-top:12px}
+.video-placeholder .file-info{font-size:13px;color:#555;margin-top:4px}
+
+/* ── Audience ── */
+.audience-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.audience-card{background:#10102a;border:1px solid #1a1a44;border-radius:14px;padding:24px;transition:all .3s}
+.audience-card:hover{border-color:#4A9EFF44}
+.audience-card .icon{font-size:28px;margin-bottom:10px}
+.audience-card h4{color:#fff;font-size:16px;margin-bottom:6px}
+.audience-card p{color:#8888aa;font-size:14px}
+
+/* ── CTA ── */
+.cta-box{background:linear-gradient(135deg,#10102a,#0a0a20);border:1px solid #FFD70022;border-radius:16px;padding:48px;text-align:center;margin-top:48px}
+.cta-box h3{color:#FFD700;font-size:22px;margin-bottom:8px}
+.cta-box p{color:#8888aa;font-size:15px;max-width:420px;margin:0 auto 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:10px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:all .3s;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a1a2e}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,215,0,.2)}
+.btn-outline{background:transparent;border:1px solid #4A9EFF44;color:#4A9EFF}
+.btn-outline:hover{border-color:#4A9EFF}
+
+/* ── Footer ── */
+footer{text-align:center;padding:40px 24px;border-top:1px solid #1a1a44;color:#555;font-size:14px}
+footer a{color:#8888cc}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  section{padding:40px 0}
+  .hero{min-height:auto;padding:100px 0 40px}
+  .hero-stats{gap:8px}
+  .stat-card{min-width:90px;padding:12px 16px}
+  .stat-card .num{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <div class="logo"><span>✦</span> 贾队长元的内容工坊</div>
+    <div><a href="../index.html">首页</a><a href="../index.html#cases">案例</a></div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"><div class="orb"></div><div class="orb"></div></div>
+  <div class="container hero-content">
+    <div class="hero-badges" style="margin-bottom:16px">
+      <span>📸 开源项目</span>
+      <span>🏆 10.1万星</span>
+      <span>🔖 MIT协议</span>
+    </div>
+    <h1 class="project-name"><span>Immich</span> — 开源的谷歌相册</h1>
+    <p class="tagline">装在自家电脑/NAS上的谷歌相册。所有功能免费，RAW原片和Live Photo完整保留，数据全在你手上。</p>
+    <div class="hero-stats">
+      <div class="stat-card"><div class="num gold">10.1万</div><div class="label">⭐ GitHub Stars</div></div>
+      <div class="stat-card"><div class="num blue">5,700</div><div class="label">🍴 Forks</div></div>
+      <div class="stat-card"><div class="num blue">10,000+</div><div class="label">📝 Commits</div></div>
+      <div class="stat-card"><div class="num blue">296</div><div class="label">📦 正式版本</div></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="container">
+
+    <div class="oneliner">
+      <p><strong>一句话：</strong>它就是你装在自家电脑或NAS上的谷歌相册。手机连WiFi自动备份照片，人脸识别、AI搜索、相册共享、回忆提醒——所有功能全免费，不用每月交65块。而且RAW原片和Live Photo都能完整保留，谷歌反而做不到。</p>
+    </div>
+
+    <div class="section-label">对比</div>
+    <h2 class="section-title">谷歌相册 vs Immich</h2>
+    <p class="section-sub">功能一模一样，价格差很多。而且Immich还有谷歌做不了的。</p>
+
+    <div class="compare-wrap">
+      <table class="compare-table">
+        <thead><tr><th>功能</th><th>谷歌相册</th><th>Immich</th></tr></thead>
+        <tbody>
+          <tr><td>自动备份</td><td class="check">✅</td><td class="check">✅</td></tr>
+          <tr><td>人脸识别</td><td class="check">✅</td><td class="check">✅</td></tr>
+          <tr><td>AI搜索</td><td class="check">✅</td><td class="check">✅</td></tr>
+          <tr><td>相册共享</td><td class="check">✅</td><td class="check">✅</td></tr>
+          <tr><td>回忆提醒</td><td class="check">✅</td><td class="check">✅</td></tr>
+          <tr><td>RAW原片</td><td class="cross">❌</td><td class="check">✅</td></tr>
+          <tr><td>Live Photo完整保留</td><td class="cross">❌</td><td class="check">✅</td></tr>
+          <tr><td>数据在自己手里</td><td class="cross">❌</td><td class="check">✅</td></tr>
+          <tr class="highlight"><td>月费</td><td>65元起</td><td>0元</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-label">功能亮点</div>
+    <h2 class="section-title">谷歌做不到的，Immich做到了</h2>
+    <p class="section-sub">不是"差不多"，是"反超"。<a href="https://github.com/immich-app/immich" target="_blank">GitHub仓库 →</a></p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">📷</div>
+        <h4>RAW 原片支持</h4>
+        <p>你用索尼、佳能、尼康拍的照片，谷歌要么不吃要么压缩。Immich原样保留，一张都不动你的照片。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📱</div>
+        <h4>Live Photo 完整保留</h4>
+        <p>iPhone的Live Photo、安卓的Motion Photo，谷歌免费版会压缩掉动态部分。Immich完整保留。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">💾</div>
+        <h4>数据在你手上</h4>
+        <p>照片存在你自己的硬盘上，想怎么管就怎么管。哪天不用Immich了，直接拷贝出来就是文件夹。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔗</div>
+        <h4>自定义存储结构</h4>
+        <p>照片在硬盘上的存放方式你自己说了算。不用担心被平台绑定，你的数据永远是你的。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🤖</div>
+        <h4>AI 智能识别</h4>
+        <p>人脸识别、物体识别、文字识别（OCR）全都有。搜索"猫"就能找到所有猫的照片。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📤</div>
+        <h4>自动备份</h4>
+        <p>手机连WiFi自动把照片和视频同步到服务器。你什么都不用管，拍完自动存好。</p>
+      </div>
+    </div>
+
+    <div class="section-label">安装</div>
+    <h2 class="section-title">5分钟装好，有Docker就能跑</h2>
+    <p class="section-sub">不需要服务器经验，照着下面几步来就行。</p>
+
+    <div class="install-steps">
+      <div class="install-step">
+        <h4>安装 Docker Desktop</h4>
+        <p>去 docker.com 下载安装Docker Desktop，Windows/Mac都能用，装好打开就行。</p>
+      </div>
+      <details class="install-step">
+        <summary>用 Docker Compose 一键部署</summary>
+        <p>创建一个文件夹，把官方 docker-compose.yml 放进去，然后运行：</p>
+        <div class="code-block">
+          <code>docker compose up -d</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('docker compose up -d');this.textContent='已复制'">复制</button>
+        </div>
+      </details>
+      <div class="install-step">
+        <h4>打开浏览器注册</h4>
+        <p>访问 http://localhost:2283 ，注册一个管理员账号，就可以开始用了。</p>
+      </div>
+    </div>
+
+    <div class="install-steps" style="margin-top:16px">
+      <details class="install-step">
+        <summary>☁️ 不想管硬件？一键部署到云端</summary>
+        <p>DigitalOcean 和 Vultr 都提供一键部署，点一下就行，每个月几十块，24小时在线。</p>
+        <p style="margin-top:8px"><a href="https://marketplace.digitalocean.com/apps/immich" target="_blank">DigitalOcean →</a> &nbsp; <a href="https://www.vultr.com/marketplace/apps/immich" target="_blank">Vultr →</a></p>
+      </details>
+    </div>
+
+  </div>
+</section>
+
+<section class="video-section">
+  <div class="container">
+    <div class="section-label">配套视频</div>
+    <h2 class="section-title">看看这个项目的预告片</h2>
+    <p class="section-sub">2分钟讲清楚：从哪里来、能做什么、怎么装、适合谁。</p>
+    <div class="video-player">
+      <video controls width="100%" style="max-width:540px;border-radius:16px;background:#000" poster="">
+        <source src="../videos/immich-v1.mp4" type="video/mp4">
+        你的浏览器不支持视频播放，请下载观看。
+      </video>
+      <p style="color:#8888aa;font-size:14px;margin-top:12px">immich-v1.mp4 · 1分56秒 · 1080×1920 · QC已通过</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-label">适合谁</div>
+    <h2 class="section-title">不想给谷歌交钱的都适合</h2>
+    <p class="section-sub">选择哪个取决于你愿意投入多少精力。</p>
+
+    <div class="audience-grid">
+      <div class="audience-card">
+        <div class="icon">📸</div>
+        <h4>摄影爱好者</h4>
+        <p>拍RAW格式的摄影师，谷歌不吃你的文件。Immich原样保留，还能AI打标签方便搜索。</p>
+      </div>
+      <div class="audience-card">
+        <div class="icon">🏠</div>
+        <h4>有NAS的家庭用户</h4>
+        <p>家里有群晖或自建NAS，装个Immich就拥有了私有的谷歌相册，全家人的照片一起管理。</p>
+      </div>
+      <div class="audience-card">
+        <div class="icon">💰</div>
+        <h4>不想月月交钱的人</h4>
+        <p>谷歌相册65/月，一年780。自己部署一次管几年，数据还在自己手上，不用怕涨价。</p>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h3>📖 想看更详细的教程？</h3>
+      <p>安装步骤、NAS配置、App使用技巧……都在公众号文章里写清楚了。</p>
+      <a href="#" class="btn btn-primary" onclick="alert('公众号：贾队长元')">📱 关注公众号看全文</a>
+      <a href="../index.html" class="btn btn-outline" style="margin-left:8px">← 回到首页</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <a href="../index.html">贾队长元的内容工坊</a> — 文章转HTML+视频 | 内容格式升级服务</p>
+  <p style="margin-top:8px;font-size:13px">公众号：贾队长元 | GitHub: immich-app/immich</p>
+</footer>
+
+</body>
+</html>

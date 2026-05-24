@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文章转HTML+视频 | 内容升级服务</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#080816;color:#c8c8e0;font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:#FFD700;text-decoration:none}
+::selection{background:#FFD70033;color:#FFD700}
+
+.container{max-width:1100px;margin:0 auto;padding:0 24px}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.15}
+.hero-bg .orb:nth-child(1){width:500px;height:500px;background:#4A9EFF;top:-100px;left:-100px;animation:float 20s ease-in-out infinite}
+.hero-bg .orb:nth-child(2){width:400px;height:400px;background:#FFD700;bottom:-100px;right:-100px;animation:float 25s ease-in-out infinite reverse}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-40px)}}
+
+.hero-content{position:relative;z-index:1}
+.hero-badge{display:inline-block;background:#FFD70015;border:1px solid #FFD70033;color:#FFD700;font-size:14px;padding:6px 16px;border-radius:100px;margin-bottom:24px}
+.hero h1{font-size:clamp(36px,6vw,72px);font-weight:800;color:#fff;line-height:1.15;margin-bottom:20px}
+.hero h1 span{background:linear-gradient(135deg,#FFD700,#FFA500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:clamp(16px,2vw,22px);color:#8888aa;max-width:680px;margin-bottom:32px}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border-radius:12px;font-size:16px;font-weight:600;border:none;cursor:pointer;transition:all .3s}
+.btn-primary{background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a1a2e}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,215,0,.25)}
+.btn-outline{background:transparent;border:1px solid #4A9EFF44;color:#4A9EFF}
+.btn-outline:hover{border-color:#4A9EFF;background:#4A9EFF11}
+
+.scroll-indicator{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);animation:bounce 2s infinite;opacity:.5;color:#666}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-10px)}}
+
+/* Sections */
+section{padding:80px 0}
+.section-label{font-size:14px;color:#FFD700;text-transform:uppercase;letter-spacing:3px;margin-bottom:8px;font-weight:600}
+.section-title{font-size:clamp(28px,4vw,44px);font-weight:700;color:#fff;margin-bottom:16px}
+.section-sub{font-size:18px;color:#6666aa;max-width:640px;margin-bottom:48px}
+
+/* Pain point */
+.pain-point{background:linear-gradient(180deg,#0a0a20,transparent)}
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.pain-card{background:#10102a;border:1px solid #1a1a44;border-radius:16px;padding:32px;transition:all .3s}
+.pain-card:hover{border-color:#4A9EFF44;transform:translateY(-4px);box-shadow:0 12px 40px rgba(74,158,255,.08)}
+.pain-card .icon{font-size:36px;margin-bottom:16px}
+.pain-card h3{color:#fff;font-size:20px;margin-bottom:8px}
+.pain-card p{color:#8888aa;font-size:15px}
+.pain-card .arrow{color:#FFD700;margin-top:16px;display:inline-block}
+
+/* Services */
+.services{background:#0a0a20}
+.service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.service-card{background:linear-gradient(135deg,#10102a,#0a0a20);border:1px solid #1a1a44;border-radius:16px;padding:36px;position:relative;overflow:hidden;transition:all .3s}
+.service-card:hover{border-color:#FFD70033;transform:translateY(-4px);box-shadow:0 12px 40px rgba(255,215,0,.05)}
+.service-card .tag{position:absolute;top:16px;right:16px;font-size:12px;background:#FFD70015;color:#FFD700;padding:4px 12px;border-radius:100px;border:1px solid #FFD70022}
+.service-card .icon{font-size:40px;margin-bottom:16px}
+.service-card h3{color:#fff;font-size:20px;margin-bottom:12px}
+.service-card p{color:#8888aa;font-size:15px;margin-bottom:16px}
+.service-card .price{font-size:24px;font-weight:700;color:#FFD700}
+.service-card .price small{font-size:14px;color:#888;font-weight:400}
+
+/* Cases */
+.case-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.case-card{background:#10102a;border:1px solid #1a1a44;border-radius:16px;overflow:hidden;transition:all .3s}
+.case-card:hover{border-color:#4A9EFF44;transform:translateY(-4px);box-shadow:0 12px 40px rgba(74,158,255,.08)}
+.case-preview{height:180px;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;overflow:hidden}
+.case-preview::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,#10102a)}
+.case-body{padding:24px}
+.case-meta{display:flex;gap:16px;font-size:13px;color:#666;margin-bottom:8px}
+.case-meta span{display:flex;align-items:center;gap:4px}
+.case-body h3{color:#fff;font-size:18px;margin-bottom:8px}
+.case-body p{color:#8888aa;font-size:14px}
+.case-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.case-tags span{font-size:12px;background:#1a1a44;color:#8888cc;padding:4px 12px;border-radius:100px}
+
+/* How it works */
+.process{background:#0a0a20}
+.process-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px;counter-reset:step}
+.process-step{counter-increment:step;position:relative;padding-left:52px}
+.process-step::before{content:counter(step);position:absolute;left:0;top:0;width:36px;height:36px;background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a1a2e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.process-step h3{color:#fff;font-size:18px;margin-bottom:6px}
+.process-step p{color:#8888aa;font-size:14px}
+
+/* CTA */
+.cta-section{text-align:center;padding:100px 0}
+.cta-section h2{font-size:clamp(28px,4vw,48px);font-weight:700;color:#fff;margin-bottom:16px}
+.cta-section p{color:#8888aa;font-size:18px;max-width:560px;margin:0 auto 32px}
+.cta-section .btn{margin:0 8px}
+
+/* FAQ */
+.faq{background:#0a0a20}
+.faq-list{max-width:720px;margin:0 auto}
+details{background:#10102a;border:1px solid #1a1a44;border-radius:12px;margin-bottom:12px;overflow:hidden;transition:all .3s}
+details[open]{border-color:#4A9EFF44}
+summary{padding:20px 24px;color:#fff;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none}
+summary::marker{display:none}
+summary::after{content:'+';font-size:20px;color:#FFD700;transition:transform .3s}
+details[open] summary::after{content:'−'}
+.faq-answer{padding:0 24px 20px;color:#8888aa;font-size:15px;line-height:1.7}
+
+/* Footer */
+footer{text-align:center;padding:40px 24px;border-top:1px solid #1a1a44;color:#555;font-size:14px}
+footer a{color:#8888cc}
+
+/* Responsive */
+@media(max-width:768px){
+  section{padding:48px 0}
+  .hero{min-height:auto;padding:100px 0 80px}
+  .service-grid,.case-grid,.pain-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-bg"><div class="orb"></div><div class="orb"></div></div>
+  <div class="container hero-content">
+    <div class="hero-badge">✦ 内容格式升级服务</div>
+    <h1>把你的文章<br>变成<span>交互式HTML</span>+<br><span>短视频</span></h1>
+    <p>我帮你把公众号文章、课程内容、方案文档，做成用户可以「浏览」和「探索」的交互页面 + 一条2分钟精品预告片视频。</p>
+    <div class="hero-actions">
+      <a href="#cases" class="btn btn-primary">看案例 →</a>
+      <a href="#contact" class="btn btn-outline">找我聊聊</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">▼</div>
+</div>
+
+<section class="pain-point" id="pain">
+  <div class="container">
+    <div class="section-label">痛点</div>
+    <h2 class="section-title">PPT和PDF的线性结构，正在限制内容的表达力</h2>
+    <p class="section-sub">客户想跳过第5页直接看方案，学员想先看总结再看细节——静态文件强迫读者跟随你的节奏，而不是适配他们的思维。</p>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="icon">📄</div>
+        <h3>PPT：单向播放</h3>
+        <p>不在现场讲解时，客户自己翻PPT/PDF的体验很差。核心结论藏在第15页，用户找不到就放弃了。</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">🧠</div>
+        <h3>人的思维是跳跃的</h3>
+        <p>大脑不会按页码顺序吸收信息。HTML让用户按自己的节奏「消化」，而不是跟着页码「赛跑」。</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">🎯</div>
+        <h3>方案不是在「播放」</h3>
+        <p>好的方案应该像一座建筑——用户可以走进去，自己选择先看哪个房间。HTML就是这座建筑。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="container">
+    <div class="section-label">服务</div>
+    <h2 class="section-title">三档服务，按需选择</h2>
+    <p class="section-sub">从单篇文章升级到批量内容运营，灵活匹配你的预算和需求。</p>
+    <div class="service-grid">
+      <div class="service-card">
+        <div class="tag">基础</div>
+        <div class="icon">📄</div>
+        <h3>文章 → HTML</h3>
+        <p>把你的文章/课程做成深色主题交互页面。侧边导航、折叠区块、GitHub数据卡片、响应式设计，手机也能看。</p>
+        <div class="price">¥299 <small>/篇</small></div>
+      </div>
+      <div class="service-card">
+        <div class="tag">推荐</div>
+        <div class="icon">🎬</div>
+        <h3>文章 → HTML + 视频</h3>
+        <p>交互式HTML + 2分钟预告片短视频打包。HTML给深度读者，视频给碎片化用户，互为入口，两条腿走路。</p>
+        <div class="price">¥599 <small>/篇</small></div>
+      </div>
+      <div class="service-card">
+        <div class="tag">批量</div>
+        <div class="icon">📚</div>
+        <h3>课程/专栏打包</h3>
+        <p>系列课程整体HTML化 + 每节课配套短视频。统一的暗色系统设计，支持导航跳转、搜索、进度追踪。</p>
+        <div class="price">¥3999 <small>/套</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases">
+  <div class="container">
+    <div class="section-label">案例</div>
+    <h2 class="section-title">已经完成的作品</h2>
+    <p class="section-sub">点每个案例可以查看交互式HTML Demo + 配套短视频。</p>
+    <div class="case-grid">
+      <div class="case-card">
+        <div class="case-preview" style="background:linear-gradient(135deg,#0a1a3a,#1a0a3a)">🖼️</div>
+        <div class="case-body">
+          <div class="case-meta"><span>⏱ 2分04s</span><span>⭐ 17.1K</span></div>
+          <h3><a href="projects/immich.html">Immich — 开源谷歌相册</a></h3>
+          <p>交互式HTML展示谷歌相册 vs Immich功能对比 + 安装教程 + 效果演示</p>
+          <div class="case-tags"><span>HTML交互页</span><span>预热片视频</span><span>对比表</span></div>
+        </div>
+      </div>
+      <div class="case-card">
+        <div class="case-preview" style="background:linear-gradient(135deg,#1a2a0a,#0a1a3a)">🔒</div>
+        <div class="case-body">
+          <div class="case-meta"><span>⏱ 1分55s</span><span>⭐ 24.2K</span></div>
+          <h3><a href="projects/free-claude.html">Free Claude Code</a></h3>
+          <p>免费使用Claude编程的完整方案，9大提供商对比 + 5分钟安装指南</p>
+          <div class="case-tags"><span>预告片视频</span><span>安装教程</span><span>对比分析</span></div>
+        </div>
+      </div>
+      <div class="case-card">
+        <div class="case-preview" style="background:linear-gradient(135deg,#2a0a1a,#0a2a1a)">🌐</div>
+        <div class="case-body">
+          <div class="case-meta"><span>⏱ 2分04s</span><span>⭐ 17.1K</span></div>
+          <h3><a href="projects/cloakbrowser.html">CloakBrowser</a></h3>
+          <p>49个C++ Patch反侦测浏览器的故事，三层解法递进叙事 + 效果数据对比</p>
+          <div class="case-tags"><span>故事驱动</span><span>数据可视化</span><span>技术科普</span></div>
+        </div>
+      </div>
+      <div class="case-card">
+        <div class="case-preview" style="background:linear-gradient(135deg,#1a1a2a,#2a1a1a)">💻</div>
+        <div class="case-body">
+          <div class="case-meta"><span>⏱ 1分47s</span><span>⭐ 164K</span></div>
+          <h3><a href="projects/opencode.html">OpenCode AI</a></h3>
+          <p>零基础也能编程的AI工具教程，Scoop/npm双方案安装指南 + 使用演示</p>
+          <div class="case-tags"><span>工具教程</span><span>安装指南</span><span>新手友好</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <div class="container">
+    <div class="section-label">流程</div>
+    <h2 class="section-title">4步完成，最快48小时交付</h2>
+    <p class="section-sub">你提供文章/素材，我负责设计、开发、制作、QC，你只需要确认。</p>
+    <div class="process-grid">
+      <div class="process-step">
+        <h3>你给文章</h3>
+        <p>公众号文章/GitHub项目链接/课程大纲，发给我就行。</p>
+      </div>
+      <div class="process-step">
+        <h3>我设计方案</h3>
+        <p>根据内容结构，设计HTML布局方案 + 视频故事脚本。</p>
+      </div>
+      <div class="process-step">
+        <h3>制作+QC</h3>
+        <p>搭HTML页面、生成TTS配音、渲染视频、QC品质检查。</p>
+      </div>
+      <div class="process-step">
+        <h3>交付验收</h3>
+        <p>HTML页面（可部署）+ 视频文件 + QC报告，一次过。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="section-label">FAQ</div>
+    <h2 class="section-title">常见问题</h2>
+    <div class="faq-list">
+      <details>
+        <summary>HTML页面可以部署到哪里？</summary>
+        <div class="faq-answer">GitHub Pages（免费）、Vercel（免费）、Netlify（免费）、Cloudflare Pages（免费），或者直接发HTML文件给对方也能用。我会帮你部署好，给你一个链接。</div>
+      </details>
+      <details>
+        <summary>我不懂技术，怎么用HTML页面？</summary>
+        <div class="faq-answer">完全不需要技术背景。HTML页面打开浏览器就能用，跟打开网页一样简单。你发给客户/学员一个链接，他们点开就能看。</div>
+      </details>
+      <details>
+        <summary>视频的配音是谁的声音？</summary>
+        <div class="faq-answer">使用Microsoft Edge TTS（自然中文女声），语速+50%让节奏更快。同时也支持你提供自己的录音，我可以剪辑进去。</div>
+      </details>
+      <details>
+        <summary>适合什么类型的文章？</summary>
+        <div class="faq-answer">最适合：开源项目介绍、工具推荐、功能对比、安装教程、方案提案。不太适合：故事散文、个人随笔、纯观点类文章。</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="contact">
+  <div class="container">
+    <h2>想做自己的作品？</h2>
+    <p>把你的公众号文章链接发给我，我帮你评估能不能做，给你方案和报价。</p>
+    <a href="#" class="btn btn-primary" onclick="alert('公众号：贾队长元\n直接发文章链接给我')">📱 联系我</a>
+    <a href="#cases" class="btn btn-outline">先看案例</a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <a href="#">贾队长元</a> — 文章转HTML+视频 | 内容格式升级服务</p>
+  <p style="margin-top:8px;font-size:13px">用 HTML 把内容讲透彻 | 公众号：贾队长元</p>
+</footer>
+
+</body>
+</html>
