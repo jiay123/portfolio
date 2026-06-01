@@ -170,6 +170,14 @@ footer a{color:#8888cc}
       <p><strong>一句话：</strong>它就是你装在自家电脑或NAS上的谷歌相册。手机连WiFi自动备份照片，人脸识别、AI搜索、相册共享、回忆提醒——所有功能全免费，不用每月交65块。而且RAW原片和Live Photo都能完整保留，谷歌反而做不到。</p>
     </div>
 
+    <div class="section-label">起源</div>
+    <h2 class="section-title">一个开发者的愤怒</h2>
+    <p class="section-sub">两年前有人跟你一样——相册满了，不服气。他花了两年，一个人从零做到10万星。</p>
+
+    <div class="oneliner" style="margin-bottom:40px">
+      <p>他手机里几万张照片，谷歌相册满了。他不服气——"我的照片凭什么每个月给你交钱？"他想自己做一个。当时没人看好他。他做了。项目丢到GitHub上，Star从1个到100个到1万个到10万个。我去年看到还觉得是玩具，今年再一看，我傻了。两年时间，<strong>101,000颗星，零到十万。</strong></p>
+    </div>
+
     <div class="section-label">对比</div>
     <h2 class="section-title">谷歌相册 vs Immich</h2>
     <p class="section-sub">功能一模一样，价格差很多。而且Immich还有谷歌做不了的。</p>
@@ -229,33 +237,75 @@ footer a{color:#8888cc}
     </div>
 
     <div class="section-label">安装</div>
-    <h2 class="section-title">5分钟装好，有Docker就能跑</h2>
-    <p class="section-sub">不需要服务器经验，照着下面几步来就行。</p>
+    <h2 class="section-title">一步一步装好，有Docker就能跑</h2>
+    <p class="section-sub">不需要服务器经验，照着下面几步做就行。</p>
 
     <div class="install-steps">
       <div class="install-step">
         <h4>安装 Docker Desktop</h4>
-        <p>去 docker.com 下载安装Docker Desktop，Windows/Mac都能用，装好打开就行。</p>
+        <p><strong>第 1 步：</strong>打开浏览器，访问 <a href="https://docs.docker.com/get-docker/" target="_blank" style="color:#4A9EFF">docker.com</a></p>
+        <p><strong>第 2 步：</strong>下载 <strong>Docker Desktop for Windows</strong>（或 Mac 版）</p>
+        <p><strong>第 3 步：</strong>双击安装包，一路点「Next」，装完<strong>重启电脑</strong>。</p>
+        <p><strong>第 4 步：</strong>重启后打开 Docker Desktop，等左下角显示绿色 <strong>Running</strong> 就准备好了。</p>
       </div>
-      <details class="install-step">
-        <summary>用 Docker Compose 一键部署</summary>
-        <p>创建一个文件夹，把官方 docker-compose.yml 放进去，然后运行：</p>
+      <div class="install-step">
+        <h4>创建 Immich 文件夹</h4>
+        <p>按 <code>Win + R</code>，输入 <code>cmd</code>，回车。在黑窗口里输入：</p>
+        <div class="code-block">
+          <code>mkdir immich
+cd immich
+curl -o docker-compose.yml https://raw.githubusercontent.com/immich-app/immich/main/docker-compose.yml
+curl -o .env https://raw.githubusercontent.com/immich-app/immich/main/.env.example</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('mkdir immich\ncd immich\ncurl -o docker-compose.yml https://raw.githubusercontent.com/immich-app/immich/main/docker-compose.yml\ncurl -o .env https://raw.githubusercontent.com/immich-app/immich/main/.env.example');this.textContent='已复制'">复制</button>
+        </div>
+        <p style="margin-top:6px;color:#8888aa">✅ 看到文件夹里出现了 <code>docker-compose.yml</code> 和 <code>.env</code> 两个文件就对了。</p>
+      </div>
+      <div class="install-step">
+        <h4>启动 Immich</h4>
+        <p>继续在 CMD 窗口里输入：</p>
         <div class="code-block">
           <code>docker compose up -d</code>
           <button class="copy-btn" onclick="navigator.clipboard.writeText('docker compose up -d');this.textContent='已复制'">复制</button>
         </div>
-      </details>
+        <p style="margin-top:6px;color:#8888aa">⏳ 第一次启动需要下载镜像，等待约 3-5 分钟。看到很多 <code>done</code> 或 <code>started</code> 就说明启动了。</p>
+        <p style="margin-top:6px;color:#FFD700">⚠ 这个窗口不要关。最小化就行。</p>
+      </div>
       <div class="install-step">
         <h4>打开浏览器注册</h4>
-        <p>访问 http://localhost:2283 ，注册一个管理员账号，就可以开始用了。</p>
+        <p>打开浏览器，输入地址：</p>
+        <div class="code-block">
+          <code>http://localhost:2283</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('http://localhost:2283');this.textContent='已复制'">复制</button>
+        </div>
+        <p style="margin-top:6px">你会看到一个注册页面。<strong>第一个注册的人就是管理员。</strong></p>
+        <p style="margin-top:6px">填个邮箱和密码，登进去。你就拥有了自己的私有谷歌相册。</p>
+      </div>
+      <div class="install-step">
+        <h4>手机 App 连接</h4>
+        <p>手机去 App Store（苹果）或应用商店（安卓），搜 <strong>Immich</strong> 安装。</p>
+        <p style="margin-top:6px">打开 App，输入服务器地址：</p>
+        <ul style="color:#8888aa;font-size:14px;margin-top:6px;padding-left:20px">
+          <li>同一 WiFi 下：<code>http://你的电脑IP:2283</code></li>
+          <li>外网访问：需要先做内网穿透或配域名（这个稍复杂）</li>
+        </ul>
+        <p style="margin-top:6px">输入你注册的邮箱和密码登录。</p>
+        <p style="margin-top:6px">点右上角云朵图标 → 选要备份的相册 → 开启备份。</p>
+        <p style="margin-top:6px;color:#8888aa">✅ 大功告成！以后拍的照片，连上 WiFi 就会自动备份到你的电脑里。</p>
       </div>
     </div>
 
     <div class="install-steps" style="margin-top:16px">
       <details class="install-step">
         <summary>☁️ 不想管硬件？一键部署到云端</summary>
-        <p>DigitalOcean 和 Vultr 都提供一键部署，点一下就行，每个月几十块，24小时在线。</p>
-        <p style="margin-top:8px"><a href="https://marketplace.digitalocean.com/apps/immich" target="_blank">DigitalOcean →</a> &nbsp; <a href="https://www.vultr.com/marketplace/apps/immich" target="_blank">Vultr →</a></p>
+        <p>如果你不想折腾家里的电脑，直接租一台云服务器。DigitalOcean 和 Vultr 都提供 Immich 一键部署，点一下就行。</p>
+        <p style="margin-top:8px">费用大概每个月几十块，好处是 24 小时在线，不用管硬件。</p>
+        <p style="margin-top:8px"><a href="https://marketplace.digitalocean.com/apps/immich" target="_blank">DigitalOcean 一键部署 →</a> &nbsp; <a href="https://www.vultr.com/marketplace/apps/immich" target="_blank">Vultr 一键部署 →</a></p>
+      </details>
+      <details class="install-step">
+        <summary>🏠 家里有 NAS？更简单</summary>
+        <p>如果你已经有群晖 Synology 或威联通 QNAP：</p>
+        <p>打开 NAS 的应用商店 → 搜索 Immich → 一键安装。</p>
+        <p>装好后浏览器访问 <code>http://你的NAS地址:2283</code>，注册登录，步骤跟上面一样。</p>
       </details>
     </div>
 
@@ -272,7 +322,7 @@ footer a{color:#8888cc}
         <source src="../videos/immich-v1.mp4" type="video/mp4">
         你的浏览器不支持视频播放，请下载观看。
       </video>
-      <p style="color:#8888aa;font-size:14px;margin-top:12px">immich-v1.mp4 · 1分56秒 · 1080×1920 · QC已通过</p>
+      <p style="color:#8888aa;font-size:14px;margin-top:12px">immich-niuma-v1.mp4 · 1分17秒 · 1080×1920 · QC已通过</p>
     </div>
   </div>
 </section>

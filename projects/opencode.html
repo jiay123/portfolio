@@ -3,23 +3,329 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OpenCode AI — 视频播放</title>
+<title>OpenCode AI — 交互式内容页</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#080816;color:#c8c8e0;font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px}
-h1{font-size:24px;color:#fff;margin-bottom:8px;text-align:center}
-p{color:#8888aa;font-size:14px;margin-bottom:24px;text-align:center}
-video{max-width:100%;border-radius:16px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.back{display:inline-block;margin-top:24px;color:#4A9EFF;font-size:15px;text-decoration:none}
-.back:hover{color:#FFD700}
+body{background:#080816;color:#c8c8e0;font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.7;overflow-x:hidden}
+a{color:#FFD700;text-decoration:none}
+::selection{background:#FFD70033;color:#FFD700}
+.container{max-width:960px;margin:0 auto;padding:0 24px}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:#080816ee;backdrop-filter:blur(20px);border-bottom:1px solid #1a1a44;padding:0 24px}
+nav .inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px}
+nav .logo{color:#fff;font-weight:700;font-size:18px}
+nav .logo span{color:#FFD700}
+nav a{color:#8888aa;font-size:14px;margin-left:24px;transition:color .3s}
+nav a:hover{color:#FFD700}
+.hero{min-height:70vh;display:flex;flex-direction:column;justify-content:center;padding:80px 0 60px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg .orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.12}
+.hero-bg .orb:nth-child(1){width:500px;height:500px;background:#4A9EFF;top:-150px;right:-100px;animation:float 20s ease-in-out infinite}
+.hero-bg .orb:nth-child(2){width:350px;height:350px;background:#FFD700;bottom:-80px;left:-80px;animation:float 18s ease-in-out infinite reverse}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+.hero-content{position:relative;z-index:1}
+.hero .project-name{font-size:clamp(28px,5vw,56px);font-weight:800;color:#fff;line-height:1.2;margin-bottom:12px}
+.hero .project-name span{background:linear-gradient(135deg,#FFD700,#FFA500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero .tagline{font-size:clamp(16px,2vw,22px);color:#8888aa;max-width:600px;margin-bottom:24px}
+.hero-stats{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:32px}
+.stat-card{background:#10102a;border:1px solid #1a1a44;border-radius:12px;padding:16px 24px;text-align:center;min-width:120px}
+.stat-card .num{font-size:28px;font-weight:700}
+.stat-card .label{font-size:13px;color:#8888aa;margin-top:4px}
+.stat-card .num.gold{color:#FFD700}
+.stat-card .num.blue{color:#4A9EFF}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px}
+.hero-badges span{font-size:13px;background:#1a1a44;color:#8888cc;padding:6px 14px;border-radius:100px;border:1px solid #2a2a55}
+section{padding:60px 0}
+.section-label{font-size:13px;color:#FFD700;text-transform:uppercase;letter-spacing:3px;margin-bottom:6px;font-weight:600}
+.section-title{font-size:clamp(24px,3vw,36px);font-weight:700;color:#fff;margin-bottom:12px}
+.section-sub{font-size:16px;color:#6666aa;max-width:640px;margin-bottom:40px}
+.section-sub a{color:#4A9EFF}
+.oneliner{background:linear-gradient(135deg,#10102a,#0a0a20);border:1px solid #1a1a44;border-radius:16px;padding:40px;margin-bottom:40px}
+.oneliner p{font-size:18px;color:#c8c8e0;line-height:1.8}
+.oneliner strong{color:#fff}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-bottom:48px}
+.feature-card{background:#10102a;border:1px solid #1a1a44;border-radius:14px;padding:24px;transition:all .3s}
+.feature-card:hover{border-color:#4A9EFF44;transform:translateY(-2px)}
+.feature-card .icon{font-size:32px;margin-bottom:10px}
+.feature-card h4{color:#fff;font-size:17px;margin-bottom:6px}
+.feature-card p{color:#8888aa;font-size:14px;line-height:1.6}
+.install-steps{counter-reset:step}
+.install-step{counter-increment:step;background:#10102a;border:1px solid #1a1a44;border-radius:12px;padding:24px;margin-bottom:16px;position:relative;padding-left:64px;transition:all .3s}
+.install-step:hover{border-color:#4A9EFF33}
+.install-step::before{content:counter(step);position:absolute;left:20px;top:24px;width:28px;height:28px;background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a1a2e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.install-step h4{color:#fff;font-size:16px;margin-bottom:4px}
+.install-step p{color:#8888aa;font-size:14px}
+.install-step code{display:inline-block;background:#1a1a44;color:#4A9EFF;padding:2px 10px;border-radius:6px;font-size:13px;margin-top:8px}
+.code-block{background:#0a0a1a;border:1px solid #1a1a44;border-radius:10px;padding:16px 20px;margin-top:8px;position:relative}
+.code-block code{color:#4A9EFF;font-size:14px;line-height:1.6;display:block;white-space:pre-wrap}
+.code-block .copy-btn{position:absolute;top:12px;right:12px;background:#1a1a44;border:none;color:#8888aa;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;transition:all .3s}
+.code-block .copy-btn:hover{background:#2a2a55;color:#fff}
+.video-section{background:linear-gradient(180deg,#0a0a20,transparent);text-align:center;padding:80px 0}
+.video-section .section-title{text-align:center}
+.video-section .section-sub{margin-left:auto;margin-right:auto;text-align:center}
+.audience-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.audience-card{background:#10102a;border:1px solid #1a1a44;border-radius:14px;padding:24px;transition:all .3s}
+.audience-card:hover{border-color:#4A9EFF44}
+.audience-card .icon{font-size:28px;margin-bottom:10px}
+.audience-card h4{color:#fff;font-size:16px;margin-bottom:6px}
+.audience-card p{color:#8888aa;font-size:14px}
+.cta-box{background:linear-gradient(135deg,#10102a,#0a0a20);border:1px solid #FFD70022;border-radius:16px;padding:48px;text-align:center;margin-top:48px}
+.cta-box h3{color:#FFD700;font-size:22px;margin-bottom:8px}
+.cta-box p{color:#8888aa;font-size:15px;max-width:420px;margin:0 auto 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:10px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:all .3s;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,#FFD700,#FFA500);color:#1a1a2e}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,215,0,.2)}
+.btn-outline{background:transparent;border:1px solid #4A9EFF44;color:#4A9EFF}
+.btn-outline:hover{border-color:#4A9EFF}
+footer{text-align:center;padding:40px 24px;border-top:1px solid #1a1a44;color:#555;font-size:14px}
+footer a{color:#8888cc}
+@media(max-width:768px){
+  section{padding:40px 0}
+  .hero{min-height:auto;padding:100px 0 40px}
+  .hero-stats{gap:8px}
+  .stat-card{min-width:90px;padding:12px 16px}
+  .stat-card .num{font-size:22px}
+}
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:48px}
+.scenario-card{background:#10102a;border:1px solid #1a1a44;border-radius:14px;padding:24px;transition:all .3s}
+.scenario-card:hover{border-color:#4A9EFF44}
+.scenario-card .icon{font-size:28px;margin-bottom:10px}
+.scenario-card h4{color:#fff;font-size:16px;margin-bottom:6px}
+.scenario-card p{color:#8888aa;font-size:14px;line-height:1.6}
+.scenario-card code{display:inline-block;background:#1a1a44;color:#4A9EFF;padding:4px 10px;border-radius:6px;font-size:13px;margin-top:8px}
 </style>
 </head>
 <body>
-<h1>OpenCode AI</h1>
-<p>1分47秒 · GitHub 164K星 · 说句话AI就帮你写代码</p>
-<video controls width="540">
-  <source src="../videos/opencode-v1.mp4" type="video/mp4">
-</video>
-<a class="back" href="index.html">← 返回首页</a>
+
+<nav>
+  <div class="inner">
+    <div class="logo"><span>✦</span> 贾队长元的内容工坊</div>
+    <div><a href="../index.html">首页</a><a href="../index.html#cases">案例</a></div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"><div class="orb"></div><div class="orb"></div></div>
+  <div class="container hero-content">
+    <div class="hero-badges" style="margin-bottom:16px">
+      <span>💻 开源项目</span>
+      <span>🏆 164K星</span>
+      <span>🔖 MIT协议</span>
+    </div>
+    <h1 class="project-name"><span>OpenCode</span> — AI帮你写代码</h1>
+    <p class="tagline">0基础小白也能用的编程工具。说句话AI就帮你写代码，5分钟上手，多模型支持，免费可用。</p>
+    <div class="hero-stats">
+      <div class="stat-card"><div class="num gold">164K</div><div class="label">⭐ GitHub Stars</div></div>
+      <div class="stat-card"><div class="num blue">Scoop</div><div class="label">📦 一键安装</div></div>
+      <div class="stat-card"><div class="num blue">npm</div><div class="label">🔧 全局安装</div></div>
+      <div class="stat-card"><div class="num blue">免费</div><div class="label">💰 无需付费</div></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="container">
+
+    <div class="oneliner">
+      <p><strong>一句话：</strong>一个<strong>用嘴就能写代码</strong>的AI工具。你不需要会编程，不用记命令。告诉它你想做什么，它帮你写好。比如"帮我写一个自动把桌面文件按类型分类的程序"——它给你写好，你复制粘贴就能用。<strong>24小时在线的编程老师，随时问，随时教。</strong></p>
+    </div>
+
+    <div class="section-label">功能亮点</div>
+    <h2 class="section-title">说句话就帮你写代码</h2>
+    <p class="section-sub">0基础也能用，有基础更能用。<a href="https://opencode.ai" target="_blank">官方网站 →</a></p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="icon">🗣️</div>
+        <h4>自然语言编程</h4>
+        <p>说人话就行。"帮我写个计算器""自动整理桌面文件"——它听懂意思，直接出代码。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">📚</div>
+        <h4>编程教学</h4>
+        <p>想学编程不知道从哪开始？问它。代码看不懂？发给它，让它解释。24小时不厌其烦。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🔄</div>
+        <h4>多种安装方式</h4>
+        <p>Scoop一键装或npm全局装，任选一种就行。Windows/Mac/Linux都能用。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🤖</div>
+        <h4>多AI模型切换</h4>
+        <p>输入 /models 查看可用模型。免费模型也能用，不够用随时切换其他提供商。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">🎯</div>
+        <h4>三种Agent模式</h4>
+        <p>按Tab切换：Build写代码、Plan规划项目、General回答问题。一个工具顶三个人。</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">⚡</div>
+        <h4>斜杠命令</h4>
+        <p>/init初始化项目、/save保存会话、/load加载历史、/models切换模型。全键盘操作，不用鼠标。</p>
+      </div>
+    </div>
+
+    <div class="section-label">使用场景</div>
+    <h2 class="section-title">日常编程，一句话的事</h2>
+    <p class="section-sub">看看别人怎么用OpenCode的。</p>
+
+    <div class="scenario-grid">
+      <div class="scenario-card">
+        <div class="icon">📐</div>
+        <h4>想做个小程序</h4>
+        <p>告诉它需求，它直接写给你看。</p>
+        <code>"帮我写一个 Python 计算器"</code>
+      </div>
+      <div class="scenario-card">
+        <div class="icon">📁</div>
+        <h4>自动化重复工作</h4>
+        <p>每天手动整理文件很烦？让它帮你写个自动化的脚本。</p>
+        <code>"每天自动复制文件到不同文件夹"</code>
+      </div>
+      <div class="scenario-card">
+        <div class="icon">🎓</div>
+        <h4>学编程入门</h4>
+        <p>0基础直接问，它像老师一样一步步教你。</p>
+        <code>"我想学编程，第一步学什么？"</code>
+      </div>
+    </div>
+
+    <div class="section-label">安装</div>
+    <h2 class="section-title">一步一步装好，两种方式任选</h2>
+    <p class="section-sub">选一个你觉得方便的方式就行。推荐 Windows 用户用方法一（Scoop）。</p>
+
+    <div class="install-steps">
+      <div class="install-step">
+        <h4>打开管理员 PowerShell</h4>
+        <p>按键盘 <code>Win + X</code>，选择 <strong>「Windows PowerShell (管理员)」</strong>。</p>
+        <p style="margin-top:6px;color:#FFD700">⚠ 一定要选「管理员」版本，不然 Scoop 装不上。</p>
+        <p style="margin-top:6px">如果弹出"是否允许此应用对设备进行更改"，点 <strong>「是」</strong>。</p>
+      </div>
+      <details class="install-step">
+        <summary>方法一：用 Scoop 装（推荐 Windows 用户）</summary>
+        <p><strong>第 1 步：安装 Scoop</strong>（包管理工具，装一次就行）</p>
+        <p>在管理员 PowerShell 窗口里粘贴下面这行，回车：</p>
+        <div class="code-block">
+          <code>iwr -useb get.scoop.sh | iex</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('iwr -useb get.scoop.sh | iex');this.textContent='已复制'">复制</button>
+        </div>
+        <p style="margin-top:6px;color:#8888aa">⏳ 等待约 1-2 分钟，看到 <code>Initializing... Downloading...</code> 说明在下载。</p>
+        <p style="margin-top:8px"><strong>第 2 步：安装 OpenCode</strong></p>
+        <p>上面完成后，继续输入：</p>
+        <div class="code-block">
+          <code>scoop install opencode</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('scoop install opencode');this.textContent='已复制'">复制</button>
+        </div>
+        <p style="margin-top:6px;color:#8888aa">⏳ 等待约 2-3 分钟，看到 <code>opencode (版本号) was installed!</code> 就成功了。</p>
+        <p style="margin-top:8px"><strong>第 3 步：验证安装</strong></p>
+        <p>输入下面这行，看到版本号就说明装好了：</p>
+        <div class="code-block">
+          <code>opencode --version</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('opencode --version');this.textContent='已复制'">复制</button>
+        </div>
+        <p style="margin-top:6px;color:#8888aa">✅ 看到 <code>opencode version 1.x.x</code> 就对了。</p>
+      </details>
+      <details class="install-step">
+        <summary>方法二：用 npm 装（需要先有 Node.js）</summary>
+        <p><strong>第 1 步：检查有没有 Node.js</strong></p>
+        <p>按 <code>Win + R</code>，输入 <code>cmd</code>，回车。在黑窗口里输入：</p>
+        <div class="code-block">
+          <code>node --version</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('node --version');this.textContent='已复制'">复制</button>
+        </div>
+        <p style="margin-top:6px;color:#8888aa">✅ 看到 <code>v18.x.x</code> 或更高，说明有 Node.js，跳到第 3 步。</p>
+        <p style="margin-top:6px">❌ 如果提示"不是内部或外部命令"，继续第 2 步。</p>
+        <p style="margin-top:8px"><strong>第 2 步：安装 Node.js</strong></p>
+        <p>打开 <a href="https://nodejs.org" target="_blank" style="color:#4A9EFF">nodejs.org</a>，下载左边 <strong>LTS 版本</strong>。双击安装，一路点「Next」直到完成。</p>
+        <p style="margin-top:8px"><strong>第 3 步：安装 OpenCode</strong></p>
+        <p>回到 CMD 窗口，输入：</p>
+        <div class="code-block">
+          <code>npm install -g opencode-ai@latest</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('npm install -g opencode-ai@latest');this.textContent='已复制'">复制</button>
+        </div>
+        <p style="margin-top:6px;color:#8888aa">⏳ 等待约 3-5 分钟。看到 <code>added XX packages</code> 就成功了。</p>
+        <p style="margin-top:8px"><strong>第 4 步：验证安装</strong></p>
+        <div class="code-block">
+          <code>opencode --version</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('opencode --version');this.textContent='已复制'">复制</button>
+        </div>
+        <p style="margin-top:6px;color:#8888aa">✅ 看到版本号就说明装好了。</p>
+      </details>
+      <div class="install-step">
+        <h4>开始使用</h4>
+        <p>在桌面新建一个文件夹，然后：</p>
+        <p style="margin-top:6px">文件夹里右键 → <strong>「在终端中打开」</strong>，输入：</p>
+        <div class="code-block">
+          <code>opencode</code>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText('opencode');this.textContent='已复制'">复制</button>
+        </div>
+        <p style="margin-top:6px;color:#8888aa">⏳ 等几秒加载完，看到对话界面就成功了。</p>
+        <p style="margin-top:6px">直接说话试试：</p>
+        <ul style="color:#8888aa;font-size:14px;margin-top:6px;padding-left:20px">
+          <li>"帮我写一个 Python 计算器"</li>
+          <li>"我想学编程，第一步应该学什么？"</li>
+          <li>"我每天要复制100个文件，能帮我写个自动化的程序吗？"</li>
+        </ul>
+        <p style="margin-top:6px;color:#FFD700">💡 如果第一次打开让登录，输入 <code>/models</code>，选一个带 "free" 的模型就能免费使用。</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="video-section">
+  <div class="container">
+    <div class="section-label">配套视频</div>
+    <h2 class="section-title">看看OpenCode怎么用</h2>
+    <p class="section-sub">1分47秒讲清楚：从安装到写第一个程序，零基础也能看懂。</p>
+    <div class="video-player">
+      <video controls width="100%" style="max-width:540px;border-radius:16px;background:#000" poster="">
+        <source src="../videos/opencode-v1.mp4" type="video/mp4">
+        你的浏览器不支持视频播放，请下载观看。
+      </video>
+      <p style="color:#8888aa;font-size:14px;margin-top:12px">opencode-v1.mp4 · 1分47秒 · 1080×1920 · QC已通过</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-label">适合谁</div>
+    <h2 class="section-title">零基础到老手都能用</h2>
+    <p class="section-sub">不同人群都能找到自己的用法。</p>
+
+    <div class="audience-grid">
+      <div class="audience-card">
+        <div class="icon">👶</div>
+        <h4>编程零基础</h4>
+        <p>完全不会写代码？说人话它就能懂。想学编程还能当老师，一步步教你。</p>
+      </div>
+      <div class="audience-card">
+        <div class="icon">💼</div>
+        <h4>效率工作者</h4>
+        <p>每天做重复性工作？让它帮你写自动化脚本。省下的时间干点别的。</p>
+      </div>
+      <div class="audience-card">
+        <div class="icon">👨‍💻</div>
+        <h4>开发者</h4>
+        <p>写代码遇到想不起来的语法？调试遇到bug？直接问它，比翻文档快多了。</p>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h3>📖 想深入了解？</h3>
+      <p>全部快捷键说明、模型切换技巧、常见问题解答，公众号文章都写全了。</p>
+      <a href="#" class="btn btn-primary" onclick="alert('公众号：贾队长元')">📱 关注公众号看全文</a>
+      <a href="../index.html" class="btn btn-outline" style="margin-left:8px">← 回到首页</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <a href="../index.html">贾队长元的内容工坊</a> — 文章转HTML+视频 | 内容格式升级服务</p>
+  <p style="margin-top:8px;font-size:13px">公众号：贾队长元 | 官网: opencode.ai</p>
+</footer>
+
 </body>
 </html>
